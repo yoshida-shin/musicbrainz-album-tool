@@ -2,6 +2,20 @@ import musicbrainzngs
 import pandas as pd
 import sys
 
+def calc_total_length(release):
+    total_length = 0
+    
+    for medium in release.get("medium-list",[]):
+        for track in medium.get("track-list",[]):
+            length = track.get("length")
+            
+            if length:
+                total_length += int(length)
+    minutes = total_length // 60000
+    seconds = (total_length % 60000) // 1000
+    
+    return f"{minutes}:{seconds:02d}"
+
 if len(sys.argv) > 1:
     input_file = sys.argv[1]
 else:
@@ -142,6 +156,8 @@ for i, line in enumerate(lines, 1):
                 musicians.add(name)
             musicians_str = ";".join(musicians)
 
+    total_time = calc_total_length(release)
+
     # 行を作成
     rows.append({
         "artist": artist,
@@ -152,7 +168,8 @@ for i, line in enumerate(lines, 1):
         "genres": genres_str,
         "tracks": track_count,
         "album artist": musicians_str,
-        "track_list": track_str
+        "track_list": track_str,
+        "total_length": total_time
     })
     
     # csv作成
